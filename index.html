@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b2340">
+<title>Little houses</title>
+<style>
+:root{--night:#1b2340;--night2:#26305a;--glow:#ffb547;--ink:#1b2340;--card:#fff;--muted:#6b7190;--bad:#d64545;--ok:#2f9e6b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{color:#fff;padding:22px 18px 8px;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header svg{flex:none}
+h1{font-size:24px;line-height:1.1;margin:0;font-weight:700}
+#conn{font-size:13px;color:#c9cde6;display:flex;align-items:center;gap:6px;margin-top:2px}
+#conn i{width:9px;height:9px;border-radius:50%;background:#8a8fae;display:inline-block}
+#conn.ok i{background:#5fd39a}#conn.warn i{background:var(--glow)}#conn.bad i{background:var(--bad)}
+main{max-width:520px;margin:0 auto;padding:8px 14px 40px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#eef0f7;border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:9px;padding:10px 6px;font:inherit;font-weight:600;background:transparent;color:var(--muted);min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg small{display:block;font-weight:400;font-size:12px}
+.frame{margin:16px auto 6px;background:#0f1428;position:relative;overflow:hidden;touch-action:none;width:100%}
+.frame.rect{aspect-ratio:4/3;border-radius:6px}
+.frame.round{aspect-ratio:1;border-radius:50%;max-width:320px}
+.frame canvas{width:100%;height:100%;display:block;cursor:grab}
+.frame p{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:#9aa0c3;font-size:14px;text-align:center;padding:20px;pointer-events:none}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin:0 0 10px;min-height:20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;min-height:48px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:#eef0f7;color:var(--ink);text-align:center}
+.btn.main{background:var(--glow);color:#3a2500;width:100%;margin-top:10px;font-size:17px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:3px solid #6c8cff;outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+label.zoom{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin-top:4px}
+label.zoom input{flex:1;accent-color:var(--glow)}
+#status{font-size:14px;margin:10px 0 0;text-align:center;min-height:21px}
+#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
+.light{display:flex;align-items:center;gap:14px}
+.win{width:46px;height:46px;border-radius:6px;background:#3b4266;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;flex:none;transition:background .3s}
+.win i{background:#2a3050;border-radius:2px;transition:background .3s}
+.win.on{background:#7a5a1d}.win.on i{background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.light div{flex:1}.light b{display:block}.light span{font-size:13px;color:var(--muted)}
+details{color:#fff}
+summary{cursor:pointer;font-size:14px;color:#c9cde6;padding:6px 2px;min-height:32px}
+details .card{margin-top:8px;color:var(--ink);display:grid;gap:10px}
+details label{font-size:13px;color:var(--muted);display:grid;gap:4px}
+details input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d5d8e6;border-radius:10px;width:100%}
+.note{font-size:12px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:reduce){.win,.win i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 19 20 7l14 12v15H6z" fill="#f4e9d8"/><path d="M3 20 20 5l17 15" fill="none" stroke="#e46d50" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="13" y="20" width="14" height="10" rx="1.5" fill="#ffb547"/><path d="M20 20v10M13 25h14" stroke="#7a5a1d" stroke-width="1.5"/></svg>
+  <div><h1>Little houses</h1><div id="conn"><i></i><span>Not connected</span></div></div>
+</header>
+
+<main>
+  <section class="card" aria-label="Send a photo">
+    <div class="seg" role="group" aria-label="Send to">
+      <button id="tA" type="button" aria-pressed="false">House A<small>rectangle screen</small></button>
+      <button id="tB" type="button" aria-pressed="true">House B<small>round screen</small></button>
+    </div>
+
+    <div id="frame" class="frame round">
+      <canvas id="out" width="240" height="240" aria-label="Photo preview, drag to reposition"></canvas>
+      <p id="empty">Take or choose a photo</p>
+    </div>
+    <p class="hint" id="hint"></p>
+
+    <div class="row">
+      <label class="btn" for="cam">Take photo<input id="cam" type="file" accept="image/*" capture="environment"></label>
+      <label class="btn" for="pick">Choose photo<input id="pick" type="file" accept="image/*"></label>
+    </div>
+    <label class="zoom" id="zoomRow" hidden>Zoom <input id="zoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+
+    <button id="send" class="btn main" type="button" disabled>Send to House B</button>
+    <p id="status" role="status"></p>
+  </section>
+
+  <section class="card light" aria-label="Window light">
+    <span class="win" id="win" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div><b id="lightTitle">House B's window</b><span id="lightState">Unknown</span></div>
+    <button id="lightBtn" class="btn" type="button" disabled>Turn on</button>
+  </section>
+
+  <details id="settings">
+    <summary>Settings</summary>
+    <form class="card" id="setForm">
+      <label>Broker address<input id="host" autocomplete="off" spellcheck="false"></label>
+      <label>WebSocket port (MQTT over WSS)<input id="port" inputmode="numeric"></label>
+      <label>Username<input id="user" autocomplete="username" spellcheck="false"></label>
+      <label>Password<input id="pass" type="password" autocomplete="current-password"></label>
+      <button class="btn main" type="submit">Save and connect</button>
+      <p class="note">Saved only in this phone's browser. The page itself holds no password.</p>
+    </form>
+  </details>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/paho-mqtt@1.1.0/paho-mqtt-min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const HOUSES = {
+  A: { w: 320, h: 240, max: 55000, round: false },
+  B: { w: 240, h: 240, max: 28000, round: true }
+};
+const DEFAULTS = { host: "v7c71bcb.ala.us-east-1.emqxsl.com", port: "8084", user: "houses", pass: "", target: "B" };
+
+let cfg = { ...DEFAULTS };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem("littleHouses") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("littleHouses", JSON.stringify(cfg)); } catch (e) {} };
+
+const out = $("out"), ctx = out.getContext("2d");
+let img = null, base = 1, zoom = 1, ox = 0, oy = 0;
+let client = null, retryTimer = null;
+const lights = { A: null, B: null };
+
+function setConn(text, cls) { $("conn").className = cls || ""; $("conn").querySelector("span").textContent = text; }
+function setStatus(text, cls) { $("status").className = cls || ""; $("status").textContent = text; }
+const connected = () => !!(client && client.isConnected());
+
+// ---------- Target house ----------
+function setTarget(t) {
+  cfg.target = t; save();
+  $("tA").setAttribute("aria-pressed", t === "A");
+  $("tB").setAttribute("aria-pressed", t === "B");
+  const H = HOUSES[t];
+  $("frame").className = "frame " + (H.round ? "round" : "rect");
+  out.width = H.w; out.height = H.h;
+  $("send").textContent = "Send to House " + t;
+  $("lightTitle").textContent = "House " + t + "'s window";
+  if (img) fit(); else ctx.clearRect(0, 0, H.w, H.h);
+  showLight(); updateButtons(); setStatus("");
+}
+
+// ---------- Photo: load, crop, drag ----------
+async function loadFile(file) {
+  if (!file) return;
+  setStatus("Loading photo…");
+  try {
+    img = await createImageBitmap(file);  // follows the phone's rotation info
+  } catch (e) {
+    img = await new Promise((res, rej) => {
+      const i = new Image(); i.onload = () => res(i); i.onerror = rej;
+      i.src = URL.createObjectURL(file);
+    });
+  }
+  zoom = 1; $("zoom").value = 1;
+  $("empty").hidden = true; $("zoomRow").hidden = false;
+  $("hint").textContent = "Drag to move the photo in the frame";
+  fit(); updateButtons(); setStatus("");
+}
+
+function fit() {
+  const H = HOUSES[cfg.target];
+  base = Math.max(H.w / img.width, H.h / img.height);
+  const s = base * zoom;
+  ox = (H.w - img.width * s) / 2; oy = (H.h - img.height * s) / 2;
+  draw();
+}
+
+function clampDraw() {
+  const H = HOUSES[cfg.target], s = base * zoom;
+  ox = Math.min(0, Math.max(H.w - img.width * s, ox));
+  oy = Math.min(0, Math.max(H.h - img.height * s, oy));
+}
+
+function draw() {
+  if (!img) return;
+  clampDraw();
+  const s = base * zoom;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(img, ox, oy, img.width * s, img.height * s);
+}
+
+let drag = null;
+out.addEventListener("pointerdown", e => { if (!img) return; drag = { x: e.clientX, y: e.clientY }; out.setPointerCapture(e.pointerId); });
+out.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const k = out.width / out.clientWidth;
+  ox += (e.clientX - drag.x) * k; oy += (e.clientY - drag.y) * k;
+  drag = { x: e.clientX, y: e.clientY }; draw();
+});
+["pointerup", "pointercancel"].forEach(t => out.addEventListener(t, () => drag = null));
+
+$("zoom").addEventListener("input", e => {
+  const H = HOUSES[cfg.target], old = base * zoom;
+  zoom = Number(e.target.value);
+  const s = base * zoom, cx = H.w / 2, cy = H.h / 2;
+  ox = cx - (cx - ox) * s / old; oy = cy - (cy - oy) * s / old;  // zoom around the centre
+  draw();
+});
+
+$("cam").addEventListener("change", e => { loadFile(e.target.files[0]); e.target.value = ""; });
+$("pick").addEventListener("change", e => { loadFile(e.target.files[0]); e.target.value = ""; });
+
+// ---------- Encode as a regular (baseline) JPEG small enough for the house ----------
+async function encode() {
+  const max = HOUSES[cfg.target].max;
+  let blob = null;
+  for (const q of [0.88, 0.8, 0.7, 0.6, 0.5, 0.4]) {
+    blob = await new Promise(r => out.toBlob(r, "image/jpeg", q));
+    if (blob && blob.size <= max) break;
+  }
+  if (!blob || blob.size > max) throw new Error("Photo is too detailed to fit, try another");
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+$("send").addEventListener("click", async () => {
+  if (!img || !connected()) return;
+  $("send").disabled = true;
+  try {
+    const bytes = await encode();
+    const m = new Paho.Message(bytes);
+    m.destinationName = "houses/" + cfg.target + "/photo";
+    m.qos = 1; m.retained = true;  // the house gets it even if it's offline right now
+    setStatus("Sending " + Math.round(bytes.length / 1024) + " KB…");
+    client.send(m);
+  } catch (e) {
+    setStatus(e.message || "Couldn't send", "bad");
+  }
+  updateButtons();
+});
+
+// ---------- Window light ----------
+function showLight() {
+  const on = lights[cfg.target];
+  $("win").classList.toggle("on", on === true);
+  $("lightState").textContent = on === null ? (connected() ? "Off" : "Unknown") : (on ? "Glowing" : "Off");
+  $("lightBtn").textContent = on ? "Turn off" : "Turn on";
+}
+
+$("lightBtn").addEventListener("click", () => {
+  if (!connected()) return;
+  const next = !lights[cfg.target];
+  const m = new Paho.Message(next ? "on" : "off");
+  m.destinationName = "houses/" + cfg.target + "/light";
+  m.qos = 1; m.retained = true;
+  client.send(m);
+});
+
+function updateButtons() {
+  $("send").disabled = !(img && connected());
+  $("lightBtn").disabled = !connected();
+}
+
+// ---------- Broker connection ----------
+function connect() {
+  clearTimeout(retryTimer);
+  if (!cfg.pass) { setConn("Add the password in Settings", "warn"); $("settings").open = true; updateButtons(); return; }
+  try { if (client && client.isConnected()) client.disconnect(); } catch (e) {}
+  setConn("Connecting…", "warn");
+  const local = cfg.host === "localhost" || cfg.port === "8083";
+  client = new Paho.Client(cfg.host, Number(cfg.port), "/mqtt", "sender-" + Math.random().toString(16).slice(2, 10));
+  client.onConnectionLost = r => {
+    setConn("Connection lost, retrying…", "warn"); updateButtons();
+    retryTimer = setTimeout(connect, 3000);
+  };
+  client.onMessageArrived = msg => {
+    const m = msg.destinationName.match(/^houses\/([AB])\/light$/);
+    if (m) { lights[m[1]] = msg.payloadString === "on"; showLight(); }
+  };
+  client.onMessageDelivered = msg => {
+    if (/\/photo$/.test(msg.destinationName)) setStatus("Sent! It should appear on House " + cfg.target + " in a moment.", "ok");
+  };
+  client.connect({
+    useSSL: !local, userName: cfg.user, password: cfg.pass,
+    timeout: 10, keepAliveInterval: 30, cleanSession: true, mqttVersion: 4,
+    onSuccess: () => {
+      setConn("Connected", "ok");
+      client.subscribe("houses/+/light", { qos: 1 });
+      showLight(); updateButtons();
+    },
+    onFailure: e => {
+      const auth = e.errorCode === 6 || /auth|not authori/i.test(e.errorMessage || "");
+      setConn(auth ? "Wrong username or password" : "Can't reach the broker, retrying…", "bad");
+      updateButtons();
+      if (!auth) retryTimer = setTimeout(connect, 5000);
+    }
+  });
+}
+
+// ---------- Settings ----------
+["host", "port", "user", "pass"].forEach(k => $(k).value = cfg[k] || "");
+$("setForm").addEventListener("submit", e => {
+  e.preventDefault();
+  ["host", "port", "user", "pass"].forEach(k => cfg[k] = $(k).value.trim());
+  save(); $("settings").open = false; connect();
+});
+
+$("tA").addEventListener("click", () => setTarget("A"));
+$("tB").addEventListener("click", () => setTarget("B"));
+
+setTarget(cfg.target);
+if (typeof Paho === "undefined") setConn("Couldn't load the MQTT library, check your internet", "bad");
+else connect();
+}
+</script>
+</body>
+</html>
