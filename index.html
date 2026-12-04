@@ -23,8 +23,7 @@ main{max-width:520px;margin:0 auto;padding:8px 14px 40px;display:grid;gap:14px}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .seg small{display:block;font-weight:400;font-size:12px}
 .frame{margin:16px auto 6px;background:#0f1428;position:relative;overflow:hidden;touch-action:none;width:100%}
-.frame.rect{aspect-ratio:4/3;border-radius:6px}
-.frame.round{aspect-ratio:1;border-radius:50%;max-width:320px}
+.frame.portrait{aspect-ratio:3/4;border-radius:6px;max-width:300px}
 .frame canvas{width:100%;height:100%;display:block;cursor:grab}
 .frame p{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:#9aa0c3;font-size:14px;text-align:center;padding:20px;pointer-events:none}
 .hint{font-size:13px;color:var(--muted);text-align:center;margin:0 0 10px;min-height:20px}
@@ -61,12 +60,12 @@ details input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d5
 <main>
   <section class="card" aria-label="Send a photo">
     <div class="seg" role="group" aria-label="Send to">
-      <button id="tA" type="button" aria-pressed="false">House A<small>rectangle screen</small></button>
-      <button id="tB" type="button" aria-pressed="true">House B<small>round screen</small></button>
+      <button id="tA" type="button" aria-pressed="false">House A</button>
+      <button id="tB" type="button" aria-pressed="true">House B</button>
     </div>
 
-    <div id="frame" class="frame round">
-      <canvas id="out" width="240" height="240" aria-label="Photo preview, drag to reposition"></canvas>
+    <div id="frame" class="frame portrait">
+      <canvas id="out" width="240" height="320" aria-label="Photo preview, drag to reposition"></canvas>
       <p id="empty">Take or choose a photo</p>
     </div>
     <p class="hint" id="hint"></p>
@@ -105,8 +104,8 @@ details input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d5
 {
 const $ = id => document.getElementById(id);
 const HOUSES = {
-  A: { w: 320, h: 240, max: 55000, round: false },
-  B: { w: 240, h: 240, max: 28000, round: true }
+  A: { w: 240, h: 320, max: 55000 },
+  B: { w: 240, h: 320, max: 55000 }
 };
 const DEFAULTS = { host: "v7c71bcb.ala.us-east-1.emqxsl.com", port: "8084", user: "houses", pass: "", target: "B" };
 
@@ -129,7 +128,6 @@ function setTarget(t) {
   $("tA").setAttribute("aria-pressed", t === "A");
   $("tB").setAttribute("aria-pressed", t === "B");
   const H = HOUSES[t];
-  $("frame").className = "frame " + (H.round ? "round" : "rect");
   out.width = H.w; out.height = H.h;
   $("send").textContent = "Send to House " + t;
   $("lightTitle").textContent = "House " + t + "'s window";
@@ -265,7 +263,7 @@ function connect() {
     if (m) { lights[m[1]] = msg.payloadString === "on"; showLight(); }
   };
   client.onMessageDelivered = msg => {
-    if (/\/photo$/.test(msg.destinationName)) setStatus("Sent! It should appear on House " + cfg.target + " in a moment.", "ok");
+    if (/\/photo$/.test(msg.destinationName)) setStatus("Sent! House " + cfg.target + " will show a new-photo sign. It can be viewed once (plus one rewind) for the next 24 hours.", "ok");
   };
   client.connect({
     useSSL: !local, userName: cfg.user, password: cfg.pass,
