@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2340">
 <title>Little houses</title>
 <style>
@@ -22,6 +22,11 @@ main{max-width:520px;margin:0 auto;padding:8px 14px 40px;display:grid;gap:14px}
 .seg button{border:0;border-radius:9px;padding:10px 6px;font:inherit;font-weight:600;background:transparent;color:var(--muted);min-height:44px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .seg small{display:block;font-weight:400;font-size:12px}
+.to{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;color:var(--muted)}
+.to b{color:var(--ink)}
+.who h2{margin:0 0 4px;font-size:20px}
+.who p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.who .btn{min-height:64px;font-size:17px}
 .frame{margin:16px auto 6px;background:#0f1428;position:relative;overflow:hidden;touch-action:none;width:100%}
 .frame.portrait{aspect-ratio:3/4;border-radius:6px;max-width:300px}
 .frame canvas{width:100%;height:100%;display:block;cursor:grab}
@@ -48,6 +53,28 @@ details .card{margin-top:8px;color:var(--ink);display:grid;gap:10px}
 details label{font-size:13px;color:var(--muted);display:grid;gap:4px}
 details input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d5d8e6;border-radius:10px;width:100%}
 .note{font-size:12px;color:var(--muted);margin:0}
+#archStatus{font-size:13px;color:var(--muted);margin:4px 0 0;text-align:center;min-height:19px}
+#archStatus.bad{color:var(--bad)}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:8px;background:#141a33;border-top:1px solid #2c355f;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{flex:1;max-width:180px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#8f96bd;text-decoration:none;font-size:12px;font-weight:600;border-radius:12px}
+nav.tabs a[aria-current=page]{color:#fff}
+nav.tabs a[aria-current=page] svg{color:var(--glow)}
+nav.tabs a:focus-visible{outline:3px solid #6c8cff;outline-offset:-3px}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0f1428}
+.frame video.mirror{transform:scaleX(-1)}
+.cta{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;border:0;background:transparent;color:#dfe3ff;font:inherit;font-weight:600;cursor:pointer;padding:20px;text-align:center}
+.cta span{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--glow);color:#3a2500}
+.cta small{font-weight:400;color:#9aa0c3;font-size:13px;max-width:220px}
+.camctl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;padding:12px 10px 14px;background:linear-gradient(transparent,rgba(5,7,15,.55))}
+.round{width:48px;height:48px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(15,20,40,.6);color:#fff;cursor:pointer;position:relative}
+.shutter{width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.25);cursor:pointer;padding:0}
+.shutter:active{background:#fff}
+.round:focus-visible,.shutter:focus-visible,.cta:focus-visible{outline:3px solid #6c8cff;outline-offset:2px}
+.fallback{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:20px;text-align:center;color:#c9cde6;font-size:14px}
+.fallback .btn{min-width:200px}
+fieldset{border:0;padding:0;margin:6px 0 0;display:grid;gap:10px}
+legend{font-weight:700;font-size:15px;padding:0;margin-bottom:2px}
 @media (prefers-reduced-motion:reduce){.win,.win i{transition:none}}
 </style>
 </head>
@@ -58,29 +85,56 @@ details input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d5
 </header>
 
 <main>
-  <section class="card" aria-label="Send a photo">
-    <div class="seg" role="group" aria-label="Send to">
-      <button id="tA" type="button" aria-pressed="false">House A</button>
-      <button id="tB" type="button" aria-pressed="true">House B</button>
+  <section class="card who" id="whoCard" hidden aria-labelledby="whoTitle">
+    <h2 id="whoTitle">Which house is yours?</h2>
+    <p>Pick the house that sits in your home. This phone will then only send to your partner's house.</p>
+    <div class="row">
+      <button class="btn" type="button" data-house="A">House A</button>
+      <button class="btn" type="button" data-house="B">House B</button>
     </div>
+  </section>
+
+  <section class="card" id="sendCard" aria-label="Send a photo">
+    <p class="to"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>To <b id="toName">House B</b>, your partner's house</p>
 
     <div id="frame" class="frame portrait">
       <canvas id="out" width="240" height="320" aria-label="Photo preview, drag to reposition"></canvas>
-      <p id="empty">Take or choose a photo</p>
+      <video id="video" playsinline muted hidden></video>
+      <button id="openCam" class="cta" type="button">
+        <span><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+        Open the camera
+        <small>You can also pick from your photos once it's open</small>
+      </button>
+      <div id="fallback" class="fallback" hidden>
+        <div id="fallbackMsg"></div>
+        <label class="btn main" for="camFile">Take a photo<input id="camFile" type="file" accept="image/*" capture="environment"></label>
+        <label class="btn" for="pick2">Choose from your photos<input id="pick2" type="file" accept="image/*"></label>
+      </div>
+      <div id="camCtl" class="camctl" hidden>
+        <label class="round" for="pick" aria-label="Choose from your photos" title="Your photos">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>
+          <input id="pick" type="file" accept="image/*">
+        </label>
+        <button id="shutter" class="shutter" type="button" aria-label="Take photo"></button>
+        <button id="flip" class="round" type="button" aria-label="Switch camera" title="Switch camera">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg>
+        </button>
+      </div>
     </div>
     <p class="hint" id="hint"></p>
 
-    <div class="row">
-      <label class="btn" for="cam">Take photo<input id="cam" type="file" accept="image/*" capture="environment"></label>
-      <label class="btn" for="pick">Choose photo<input id="pick" type="file" accept="image/*"></label>
+    <div class="row" id="photoRow" hidden>
+      <button id="retake" class="btn" type="button">Retake</button>
+      <label class="btn" for="pick3">Choose another<input id="pick3" type="file" accept="image/*"></label>
     </div>
     <label class="zoom" id="zoomRow" hidden>Zoom <input id="zoom" type="range" min="1" max="3" step="0.01" value="1"></label>
 
     <button id="send" class="btn main" type="button" disabled>Send to House B</button>
     <p id="status" role="status"></p>
+    <p id="archStatus" role="status"></p>
   </section>
 
-  <section class="card light" aria-label="Window light">
+  <section class="card light" id="lightCard" aria-label="Window light">
     <span class="win" id="win" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <div><b id="lightTitle">House B's window</b><span id="lightState">Unknown</span></div>
     <button id="lightBtn" class="btn" type="button" disabled>Turn on</button>
@@ -89,17 +143,45 @@ details input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d5
   <details id="settings">
     <summary>Settings</summary>
     <form class="card" id="setForm">
-      <label>Broker address<input id="host" autocomplete="off" spellcheck="false"></label>
-      <label>WebSocket port (MQTT over WSS)<input id="port" inputmode="numeric"></label>
-      <label>Username<input id="user" autocomplete="username" spellcheck="false"></label>
-      <label>Password<input id="pass" type="password" autocomplete="current-password"></label>
+      <fieldset>
+        <legend>This phone</legend>
+        <p class="note" id="phoneHouse" style="font-size:14px;color:var(--ink)"></p>
+        <button class="btn" type="button" id="changeHouse">Change which house is yours</button>
+      </fieldset>
+      <fieldset>
+        <legend>Houses (broker)</legend>
+        <label>Broker address<input id="host" autocomplete="off" spellcheck="false"></label>
+        <label>WebSocket port (MQTT over WSS)<input id="port" inputmode="numeric"></label>
+        <label>Username<input id="user" autocomplete="off" spellcheck="false"></label>
+        <label>Password<input id="pass" type="password" autocomplete="off"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Photo archive</legend>
+        <label>Project URL<input id="sbUrl" autocomplete="off" spellcheck="false" placeholder="https://abcdefgh.supabase.co"></label>
+        <label>Publishable key<input id="sbKey" autocomplete="off" spellcheck="false" placeholder="sb_publishable_..."></label>
+        <label>Your email<input id="sbEmail" type="email" autocomplete="username" spellcheck="false"></label>
+        <label>Your archive password<input id="sbPass" type="password" autocomplete="current-password" placeholder="Only needed to sign in"></label>
+        <p class="note" id="sbState">Not set up yet. Every photo you send is also saved to the archive once you sign in.</p>
+      </fieldset>
       <button class="btn main" type="submit">Save and connect</button>
       <p class="note">Saved only in this phone's browser. The page itself holds no password.</p>
     </form>
   </details>
 </main>
 
+<nav class="tabs" aria-label="Pages">
+  <a href="./" aria-current="page">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    Send
+  </a>
+  <a href="archive.html">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>
+    Archive
+  </a>
+</nav>
+
 <script src="https://cdn.jsdelivr.net/npm/paho-mqtt@1.1.0/paho-mqtt-min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -120,13 +202,36 @@ const lights = { A: null, B: null };
 
 function setConn(text, cls) { $("conn").className = cls || ""; $("conn").querySelector("span").textContent = text; }
 function setStatus(text, cls) { $("status").className = cls || ""; $("status").textContent = text; }
+function setArch(text, cls) { $("archStatus").className = cls || ""; $("archStatus").textContent = text; }
 const connected = () => !!(client && client.isConnected());
 
 // ---------- Target house ----------
+// This phone belongs to one house and only ever sends to the other one.
+const other = h => (h === "A" ? "B" : "A");
+function setMyHouse(h) {
+  cfg.myHouse = h; save();
+  setTarget(other(h));
+  $("phoneHouse").textContent = "This phone belongs to House " + h + ", so it sends to House " + other(h) + ".";
+  $("whoCard").hidden = true;
+  $("sendCard").hidden = false;
+  $("lightCard").hidden = false;
+}
+function askWhichHouse() {
+  stopCamera();
+  $("whoCard").hidden = false;
+  $("sendCard").hidden = true;
+  $("lightCard").hidden = true;
+  $("phoneHouse").textContent = "Not chosen yet.";
+}
+document.querySelectorAll("#whoCard [data-house]").forEach(b => b.addEventListener("click", () => {
+  setMyHouse(b.dataset.house);
+  show({ prompt: true });
+  if (camRemembered()) startCamera();
+}));
+
 function setTarget(t) {
   cfg.target = t; save();
-  $("tA").setAttribute("aria-pressed", t === "A");
-  $("tB").setAttribute("aria-pressed", t === "B");
+  $("toName").textContent = "House " + t;
   const H = HOUSES[t];
   out.width = H.w; out.height = H.h;
   $("send").textContent = "Send to House " + t;
@@ -147,11 +252,98 @@ async function loadFile(file) {
       i.src = URL.createObjectURL(file);
     });
   }
-  zoom = 1; $("zoom").value = 1;
-  $("empty").hidden = true; $("zoomRow").hidden = false;
-  $("hint").textContent = "Drag to move the photo in the frame";
-  fit(); updateButtons(); setStatus("");
+  usePhoto();
 }
+
+// Show a photo (from the camera or the album) ready to move, zoom and send.
+function usePhoto() {
+  stopCamera();
+  zoom = 1; $("zoom").value = 1;
+  show({ photo: true });
+  $("hint").textContent = "Drag to move the photo in the frame";
+  fit(); updateButtons(); setStatus(""); setArch("");
+}
+
+// Which parts of the frame are showing.
+function show({ photo = false, camera = false, prompt = false, fallback = false }) {
+  $("out").hidden = !photo;
+  $("video").hidden = !camera;
+  $("camCtl").hidden = !camera;
+  $("openCam").hidden = !prompt;
+  $("fallback").hidden = !fallback;
+  $("zoomRow").hidden = !photo;
+  $("photoRow").hidden = !photo;
+  $("send").hidden = !photo;
+}
+
+// ---------- Camera, right in the frame ----------
+let stream = null, facing = "environment";
+const camRemembered = () => { try { return localStorage.getItem("lhCamera") === "on"; } catch (e) { return false; } };
+
+function stopCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  $("video").srcObject = null;
+}
+
+function cameraFallback(msg) {
+  stopCamera();
+  $("fallbackMsg").textContent = msg;
+  show({ fallback: true });
+  $("hint").textContent = "";
+}
+
+async function startCamera() {
+  img = null;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    cameraFallback("This browser can't show the camera inside the page.");
+    return;
+  }
+  stopCamera();
+  $("hint").textContent = "Opening the camera…";
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1920 } }, audio: false
+    });
+    const v = $("video");
+    v.srcObject = stream;
+    v.classList.toggle("mirror", facing === "user");
+    await v.play();
+    try { localStorage.setItem("lhCamera", "on"); } catch (e) {}
+    show({ camera: true });
+    $("hint").textContent = "Tap the button to take a photo, or the album to pick one";
+    updateButtons();
+  } catch (e) {
+    try { localStorage.removeItem("lhCamera"); } catch (x) {}
+    cameraFallback(e && e.name === "NotAllowedError"
+      ? "Camera access is off for this page. You can allow it in your browser settings, or use these:"
+      : "Couldn't open the camera here. Use these instead:");
+  }
+}
+
+// Take the picture: the frame shows exactly what will be sent (it's cropped the same way).
+function takePhoto() {
+  const v = $("video");
+  if (!stream || !v.videoWidth) return;
+  const c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  const g = c.getContext("2d");
+  if (facing === "user") { g.translate(c.width, 0); g.scale(-1, 1); }  // selfies come out the way they looked
+  g.drawImage(v, 0, 0);
+  img = c;
+  usePhoto();
+}
+
+$("openCam").addEventListener("click", startCamera);
+$("shutter").addEventListener("click", takePhoto);
+$("flip").addEventListener("click", () => { facing = facing === "user" ? "environment" : "user"; startCamera(); });
+$("retake").addEventListener("click", startCamera);
+
+// Don't keep the camera running in the background
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (stream) { stopCamera(); $("video").dataset.resume = "1"; } }
+  else if ($("video").dataset.resume === "1" && !img) { delete $("video").dataset.resume; startCamera(); }
+});
 
 function fit() {
   const H = HOUSES[cfg.target];
@@ -193,8 +385,8 @@ $("zoom").addEventListener("input", e => {
   draw();
 });
 
-$("cam").addEventListener("change", e => { loadFile(e.target.files[0]); e.target.value = ""; });
-$("pick").addEventListener("change", e => { loadFile(e.target.files[0]); e.target.value = ""; });
+["camFile", "pick", "pick2", "pick3"].forEach(id =>
+  $(id).addEventListener("change", e => { loadFile(e.target.files[0]); e.target.value = ""; }));
 
 // ---------- Encode as a regular (baseline) JPEG small enough for the house ----------
 async function encode() {
@@ -208,21 +400,83 @@ async function encode() {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+// A bigger copy of the same crop for the archive (4x the house's screen).
+function fullSizeBlob() {
+  const H = HOUSES[cfg.target], k = 4, s = base * zoom * k;
+  const c = document.createElement("canvas");
+  c.width = H.w * k; c.height = H.h * k;
+  const g = c.getContext("2d");
+  g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, ox * k, oy * k, img.width * s, img.height * s);
+  return new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+}
+
 $("send").addEventListener("click", async () => {
   if (!img || !connected()) return;
   $("send").disabled = true;
+  setArch("");
+  const to = cfg.target;
+  const full = fullSizeBlob();  // grab the crop now, before anything moves
   try {
     const bytes = await encode();
     const m = new Paho.Message(bytes);
-    m.destinationName = "houses/" + cfg.target + "/photo";
+    m.destinationName = "houses/" + to + "/photo";
     m.qos = 1; m.retained = true;  // the house gets it even if it's offline right now
     setStatus("Sending " + Math.round(bytes.length / 1024) + " KB…");
     client.send(m);
+    saveToArchive(bytes, full, to).catch(e => setArch("Couldn't save to the archive: " + (e.message || e), "bad"));
   } catch (e) {
     setStatus(e.message || "Couldn't send", "bad");
   }
   updateButtons();
 });
+
+// ---------- Photo archive (Supabase) ----------
+// Each photo is kept twice: full/to-X/<time>.jpg (big) and thumb/to-X/<time>.jpg (the house's copy).
+const BUCKET = "archive";
+let sb = null;
+function archiveClient() {
+  if (sb) return sb;
+  if (typeof supabase === "undefined" || !cfg.sbUrl || !cfg.sbKey) return null;
+  try {
+    sb = supabase.createClient(cfg.sbUrl, cfg.sbKey, { auth: { persistSession: true, storageKey: "littleHousesArchive" } });
+  } catch (e) { sb = null; }
+  return sb;
+}
+
+async function archiveUser() {
+  const c = archiveClient();
+  if (!c) return null;
+  const { data } = await c.auth.getSession();
+  return data && data.session ? data.session.user : null;
+}
+
+async function showArchiveState(msg) {
+  let text;
+  if (!cfg.sbUrl || !cfg.sbKey) text = "Not set up yet. Every photo you send is also saved to the archive once you sign in.";
+  else if (typeof supabase === "undefined") text = "Couldn't load the archive library, check your internet.";
+  else {
+    const u = await archiveUser().catch(() => null);
+    text = u ? "Signed in as " + u.email + ". Every photo you send is also saved to the archive."
+             : "Not signed in. Enter your email and archive password, then save.";
+  }
+  $("sbState").textContent = msg ? msg + " " + text : text;
+}
+
+async function saveToArchive(thumbBytes, fullPromise, to) {
+  const c = archiveClient();
+  if (!c) return;  // archive not set up: nothing to do
+  if (!(await archiveUser())) { setArch("Not saved to the archive: sign in under Settings", "bad"); return; }
+  setArch("Saving to the archive…");
+  const name = new Date().toISOString().replace(/[:.]/g, "-") + "_" + Math.random().toString(36).slice(2, 6) + ".jpg";
+  const full = await fullPromise;
+  const opts = { contentType: "image/jpeg", upsert: false };
+  const a = await c.storage.from(BUCKET).upload("full/to-" + to + "/" + name, full, opts);
+  if (a.error) throw a.error;
+  const b = await c.storage.from(BUCKET).upload("thumb/to-" + to + "/" + name, new Blob([thumbBytes], { type: "image/jpeg" }), opts);
+  if (b.error) throw b.error;
+  setArch("Saved to the archive");
+}
 
 // ---------- Window light ----------
 function showLight() {
@@ -263,7 +517,8 @@ function connect() {
     if (m) { lights[m[1]] = msg.payloadString === "on"; showLight(); }
   };
   client.onMessageDelivered = msg => {
-    if (/\/photo$/.test(msg.destinationName)) setStatus("Sent! House " + cfg.target + " will show a new-photo sign. It can be viewed once (plus one rewind) for the next 24 hours.", "ok");
+    const m = msg.destinationName.match(/^houses\/([AB])\/photo$/);
+    if (m) setStatus("Sent! It's in today's letter to House " + m[1] + ", which arrives in their morning.", "ok");
   };
   client.connect({
     useSSL: !local, userName: cfg.user, password: cfg.pass,
@@ -283,17 +538,47 @@ function connect() {
 }
 
 // ---------- Settings ----------
-["host", "port", "user", "pass"].forEach(k => $(k).value = cfg[k] || "");
-$("setForm").addEventListener("submit", e => {
+["host", "port", "user", "pass", "sbUrl", "sbKey", "sbEmail"].forEach(k => $(k).value = cfg[k] || "");
+$("setForm").addEventListener("submit", async e => {
   e.preventDefault();
-  ["host", "port", "user", "pass"].forEach(k => cfg[k] = $(k).value.trim());
-  save(); $("settings").open = false; connect();
+  const oldArchive = cfg.sbUrl + "|" + cfg.sbKey;
+  ["host", "port", "user", "pass", "sbUrl", "sbKey", "sbEmail"].forEach(k => cfg[k] = $(k).value.trim());
+  cfg.sbUrl = cfg.sbUrl.replace(/\/+$/, "");
+  save();
+  if (oldArchive !== cfg.sbUrl + "|" + cfg.sbKey) sb = null;
+  const pw = $("sbPass").value;
+  $("sbPass").value = "";  // the archive keeps you signed in; the password isn't stored
+  let msg = "";
+  if (pw && archiveClient()) {
+    const { error } = await sb.auth.signInWithPassword({ email: cfg.sbEmail, password: pw });
+    msg = error ? "Archive sign-in failed: " + error.message + "." : "";
+  }
+  await showArchiveState(msg);
+  if (!msg) $("settings").open = false;
+  connect();
 });
 
-$("tA").addEventListener("click", () => setTarget("A"));
-$("tB").addEventListener("click", () => setTarget("B"));
+$("changeHouse").addEventListener("click", () => {
+  if (!confirm("Change which house this phone belongs to? Only do this if it's the wrong one.")) return;
+  delete cfg.myHouse; save();
+  $("settings").open = false;
+  askWhichHouse();
+  window.scrollTo(0, 0);
+});
 
-setTarget(cfg.target);
+// Your own link (…/?house=A or …/?house=B) sets this phone's house without asking.
+const linkHouse = (new URLSearchParams(location.search).get("house") || "").toUpperCase();
+if (linkHouse === "A" || linkHouse === "B") cfg.myHouse = linkHouse;
+
+show({ prompt: true });
+if (cfg.myHouse === "A" || cfg.myHouse === "B") {
+  setMyHouse(cfg.myHouse);
+  if (camRemembered()) startCamera();  // you've allowed the camera before: open it straight away
+} else {
+  setTarget(cfg.target || "B");
+  askWhichHouse();
+}
+showArchiveState();
 if (typeof Paho === "undefined") setConn("Couldn't load the MQTT library, check your internet", "bad");
 else connect();
 }
