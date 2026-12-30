@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b2340">
+<title>Our archive · Seal</title>
+<style>
+:root{--night:#1b2340;--night2:#26305a;--glow:#ffb547;--ink:#1b2340;--card:#fff;--muted:#6b7190;--soft:#c9cde6;--bad:#d64545;--paper:#f8f1e4;--seal:#a61e2a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--night);color:#fff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{padding:22px 18px 6px;max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header a{color:var(--soft);text-decoration:none;font-size:14px;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+h1{font-size:24px;line-height:1.1;margin:0;font-weight:700;flex:1}
+main{max-width:720px;margin:0 auto;padding:6px 14px 48px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--night2);border-radius:12px;padding:4px;gap:4px;margin:8px 0 14px}
+.seg button{border:0;border-radius:9px;padding:8px 6px;font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--soft);min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+h2{font-size:15px;font-weight:600;color:var(--soft);margin:22px 2px 8px}
+h2:first-of-type{margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+@media (min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
+.tile{position:relative;aspect-ratio:3/4;border:0;padding:0;background:#0f1428;border-radius:6px;overflow:hidden;cursor:pointer}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile span{position:absolute;left:4px;bottom:4px;font-size:11px;font-weight:600;background:rgba(15,20,40,.72);color:#fff;padding:1px 6px;border-radius:6px}
+.tile:focus-visible,.btn:focus-visible,.seg button:focus-visible,input:focus-visible,header a:focus-visible{outline:3px solid #6c8cff;outline-offset:2px}
+.held{display:flex;align-items:center;gap:12px;background:var(--night2);border-radius:14px;padding:12px 14px;margin:4px 0 6px;color:var(--soft);font-size:14px}
+.held svg{flex:none}
+.msg{color:var(--soft);text-align:center;padding:40px 16px}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:10px;max-width:460px;margin:10px auto}
+.card h3{margin:0;font-size:18px}
+.card label{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.card input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d5d8e6;border-radius:10px;width:100%}
+.note{font-size:12px;color:var(--muted);margin:0}
+.err{color:var(--bad);font-size:14px;margin:0;min-height:20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;min-height:48px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:#eef0f7;color:var(--ink);text-decoration:none}
+.btn.main{background:var(--glow);color:#3a2500}
+.more{margin:18px auto 0;max-width:240px}
+footer{max-width:720px;margin:0 auto;padding:0 14px 30px;display:flex;justify-content:center}
+footer button{background:none;border:0;color:var(--soft);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;min-height:44px}
+#viewer{position:fixed;inset:0;background:#05070f;display:flex;flex-direction:column;z-index:10}
+#viewer .top{display:flex;align-items:center;gap:8px;padding:10px 12px;color:var(--soft);font-size:14px}
+#viewer .top div{flex:1;line-height:1.3}
+#viewer .top b{color:#fff;display:block;font-size:15px}
+.icon{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+.icon:focus-visible{outline:3px solid #6c8cff}
+#viewer .pic{flex:1;display:grid;place-items:center;position:relative;touch-action:pan-y;overflow:hidden}
+#viewer .pic img{max-width:100%;max-height:100%;object-fit:contain}
+#viewer .nav{position:absolute;top:50%;transform:translateY(-50%)}
+#prev{left:8px}#next{right:8px}
+#viewer .bottom{display:flex;justify-content:center;gap:10px;padding:10px 12px 18px}
+#viewer .bottom .btn{background:rgba(255,255,255,.1);color:#fff;min-width:120px}
+#viewer .bottom .btn.danger{color:#ffb4b4}
+</style>
+</head>
+<body>
+<header>
+  <h1>Our archive</h1>
+  <a href="./">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Send a photo
+  </a>
+</header>
+
+<main>
+  <form class="card" id="signin" hidden>
+    <h3>Sign in to your archive</h3>
+    <label id="urlRow">Project URL<input id="sbUrl" autocomplete="off" spellcheck="false" placeholder="https://abcdefgh.supabase.co"></label>
+    <label id="keyRow">Publishable key<input id="sbKey" autocomplete="off" spellcheck="false" placeholder="sb_publishable_..."></label>
+    <label>Your email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Archive password<input id="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="signErr" role="alert"></p>
+    <button class="btn main" type="submit">Sign in</button>
+    <p class="note">You stay signed in on this phone. The password isn't stored.</p>
+  </form>
+
+  <section id="album" hidden>
+    <div class="seg" role="group" aria-label="Show">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="mine" aria-pressed="false">You sent</button>
+      <button type="button" data-f="theirs" aria-pressed="false">They sent</button>
+    </div>
+    <div id="held" class="held" hidden>
+      <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><rect x="1" y="1" width="32" height="22" rx="2" fill="#f8f1e4"/><path d="M1 2l16 12L33 2" fill="#e8d9c2" stroke="#9a8570" stroke-width="1"/><circle cx="17" cy="14" r="4.5" fill="#a61e2a"/></svg>
+      <span id="heldText"></span>
+    </div>
+    <div id="list"></div>
+    <p class="msg" id="empty" hidden></p>
+    <button class="btn more" id="more" type="button" hidden>Show older photos</button>
+  </section>
+  <p class="msg" id="loading">Opening the archive…</p>
+</main>
+
+<footer><button id="signout" type="button" hidden>Sign out of the archive</button></footer>
+
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="top">
+    <div><b id="vWho"></b><span id="vWhen"></span></div>
+    <button class="icon" id="close" type="button" aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="pic" id="pic">
+    <img id="vImg" alt="">
+    <button class="icon nav" id="prev" type="button" aria-label="Newer photo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="icon nav" id="next" type="button" aria-label="Older photo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="bottom">
+    <a class="btn" id="vSave" download>Save</a>
+    <button class="btn danger" id="vDelete" type="button">Delete</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const BUCKET = "archive";
+// Photos sent TO you stay hidden here until they've left your house (about 2 days),
+// so the archive never spoils a letter that hasn't arrived yet.
+const HOLD_MS = 48 * 60 * 60 * 1000;
+const PAGE = 60;  // tiles shown per "Show older photos"
+
+let cfg = {};
+try { cfg = JSON.parse(localStorage.getItem("littleHouses") || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem("littleHouses", JSON.stringify(cfg)); } catch (e) {} };
+// The house you send to is your partner's, so yours is the other one.
+const mine = cfg.myHouse || (cfg.target === "A" ? "B" : "A");
+const theirs = mine === "A" ? "B" : "A";
+
+let sb = null, photos = [], shown = PAGE, filter = "all", visible = [], current = -1;
+const urlCache = new Map();
+
+function client() {
+  if (sb) return sb;
+  if (typeof supabase === "undefined" || !cfg.sbUrl || !cfg.sbKey) return null;
+  sb = supabase.createClient(cfg.sbUrl, cfg.sbKey, { auth: { persistSession: true, storageKey: "littleHousesArchive" } });
+  return sb;
+}
+
+// "2026-12-05T14-30-00-123Z_ab12.jpg" -> Date
+function nameToDate(name) {
+  const m = name.match(/^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z/);
+  return m ? new Date(`${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z`) : null;
+}
+
+async function listFolder(folder) {
+  const out = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await sb.storage.from(BUCKET).list(folder, { limit: 1000, offset, sortBy: { column: "name", order: "desc" } });
+    if (error) throw error;
+    out.push(...data.filter(f => f.id !== null && f.name.endsWith(".jpg")));
+    if (data.length < 1000) return out;
+  }
+}
+
+async function load() {
+  $("loading").hidden = false;
+  $("loading").textContent = "Opening the archive…";
+  try {
+    const [toMe, toThem] = await Promise.all([listFolder("thumb/to-" + mine), listFolder("thumb/to-" + theirs)]);
+    const now = Date.now();
+    let held = 0;
+    photos = [];
+    for (const [files, to] of [[toMe, mine], [toThem, theirs]]) {
+      for (const f of files) {
+        const when = nameToDate(f.name);
+        if (!when) continue;
+        if (to === mine && now - when < HOLD_MS) { held++; continue; }  // still in (or on its way to) your house
+        photos.push({ name: f.name, to, when, fromMe: to !== mine });
+      }
+    }
+    photos.sort((a, b) => b.when - a.when);
+    $("held").hidden = held === 0;
+    $("heldText").textContent = held === 1
+      ? "1 photo from them is still in a letter. It shows up here once it's left your house."
+      : `${held} photos from them are still in letters. They show up here once they've left your house.`;
+    $("loading").hidden = true;
+    $("album").hidden = false;
+    $("signout").hidden = false;
+    render();
+  } catch (e) {
+    $("loading").textContent = "Couldn't open the archive: " + (e.message || e);
+  }
+}
+
+function render() {
+  visible = photos.filter(p => filter === "all" || (filter === "mine") === p.fromMe);
+  const list = $("list");
+  list.textContent = "";
+  $("empty").hidden = visible.length > 0;
+  $("empty").textContent = filter === "all" ? "No photos yet. Every photo you send from now on is saved here."
+    : filter === "mine" ? "No photos from you yet." : "No photos from them yet.";
+  let lastDay = "", grid = null;
+  visible.slice(0, shown).forEach((p, i) => {
+    const day = p.when.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+    if (day !== lastDay) {
+      const h = document.createElement("h2");
+      h.textContent = day;
+      grid = document.createElement("div");
+      grid.className = "grid";
+      list.append(h, grid);
+      lastDay = day;
+    }
+    const b = document.createElement("button");
+    b.className = "tile";
+    b.type = "button";
+    b.setAttribute("aria-label", (p.fromMe ? "You sent, " : "They sent, ") + p.when.toLocaleString());
+    const im = document.createElement("img");
+    im.alt = "";
+    im.loading = "lazy";
+    im.dataset.path = "thumb/to-" + p.to + "/" + p.name;
+    const tag = document.createElement("span");
+    tag.textContent = p.fromMe ? "You" : "Them";
+    b.append(im, tag);
+    b.addEventListener("click", () => openViewer(i));
+    grid.append(b);
+  });
+  $("more").hidden = visible.length <= shown;
+  fillThumbs();
+}
+
+// Private photos load through short-lived signed links, asked for in batches.
+async function signed(paths) {
+  const need = paths.filter(p => !urlCache.has(p));
+  for (let i = 0; i < need.length; i += 100) {
+    const chunk = need.slice(i, i + 100);
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(chunk, 60 * 60);
+    if (error) throw error;
+    data.forEach((d, k) => { if (d.signedUrl) urlCache.set(chunk[k], d.signedUrl); });
+  }
+  return paths.map(p => urlCache.get(p));
+}
+
+async function fillThumbs() {
+  const imgs = [...document.querySelectorAll("img[data-path]:not([src])")];
+  if (!imgs.length) return;
+  try {
+    const urls = await signed(imgs.map(i => i.dataset.path));
+    imgs.forEach((im, k) => { if (urls[k]) im.src = urls[k]; });
+  } catch (e) { /* tiles stay blank; they retry next render */ }
+}
+
+// ----- Viewer -----
+async function openViewer(i) {
+  current = i;
+  const p = visible[i];
+  $("viewer").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("vWho").textContent = p.fromMe ? "You sent" : "They sent";
+  $("vWhen").textContent = p.when.toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" });
+  $("prev").hidden = i === 0;
+  $("next").hidden = i >= visible.length - 1;
+  const thumb = "thumb/to-" + p.to + "/" + p.name, full = "full/to-" + p.to + "/" + p.name;
+  $("vImg").src = urlCache.get(thumb) || "";
+  $("vImg").alt = $("vWho").textContent + ", " + $("vWhen").textContent;
+  try {
+    const [u] = await signed([full]);
+    if (current === i && u) {
+      $("vImg").src = u;
+      $("vSave").href = u + (u.includes("?") ? "&" : "?") + "download=" + encodeURIComponent("seal-" + p.name);
+    }
+  } catch (e) {}
+  $("close").focus();
+}
+function closeViewer() {
+  $("viewer").hidden = true;
+  document.body.style.overflow = "";
+  current = -1;
+}
+const step = d => { const n = current + d; if (n >= 0 && n < visible.length) openViewer(n); };
+$("close").addEventListener("click", closeViewer);
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
+document.addEventListener("keydown", e => {
+  if ($("viewer").hidden) return;
+  if (e.key === "Escape") closeViewer();
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+let touchX = null;
+$("pic").addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+$("pic").addEventListener("touchend", e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) step(dx > 0 ? -1 : 1);
+  touchX = null;
+});
+$("vDelete").addEventListener("click", async () => {
+  const p = visible[current];
+  if (!p || !confirm("Delete this photo from the archive for both of you? This can't be undone.")) return;
+  const { error } = await sb.storage.from(BUCKET).remove(["full/to-" + p.to + "/" + p.name, "thumb/to-" + p.to + "/" + p.name]);
+  if (error) { alert("Couldn't delete it: " + error.message); return; }
+  photos = photos.filter(x => x !== p);
+  closeViewer();
+  render();
+});
+
+// ----- Filters, paging, sign in/out -----
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.f;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  shown = PAGE;
+  render();
+}));
+$("more").addEventListener("click", () => { shown += PAGE; render(); });
+
+function showSignIn() {
+  $("loading").hidden = true;
+  $("album").hidden = true;
+  $("signout").hidden = true;
+  $("signin").hidden = false;
+  $("urlRow").hidden = !!cfg.sbUrl;
+  $("keyRow").hidden = !!cfg.sbKey;
+  $("sbUrl").value = cfg.sbUrl || "";
+  $("sbKey").value = cfg.sbKey || "";
+  $("email").value = cfg.sbEmail || "";
+}
+$("signin").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("signErr").textContent = "";
+  if (!cfg.sbUrl || !cfg.sbKey) {
+    cfg.sbUrl = $("sbUrl").value.trim().replace(/\/+$/, "");
+    cfg.sbKey = $("sbKey").value.trim();
+    if (!cfg.sbUrl || !cfg.sbKey) { $("signErr").textContent = "Enter the project URL and key first."; return; }
+    save(); sb = null;
+  }
+  cfg.sbEmail = $("email").value.trim(); save();
+  const c = client();
+  if (!c) { $("signErr").textContent = "Couldn't load the archive library, check your internet."; return; }
+  const { error } = await c.auth.signInWithPassword({ email: cfg.sbEmail, password: $("password").value });
+  $("password").value = "";
+  if (error) { $("signErr").textContent = "Couldn't sign in: " + error.message; return; }
+  $("signin").hidden = true;
+  load();
+});
+$("signout").addEventListener("click", async () => {
+  if (sb) await sb.auth.signOut();
+  showSignIn();
+});
+
+(async () => {
+  if (typeof supabase === "undefined") { $("loading").textContent = "Couldn't load the archive library, check your internet."; return; }
+  const c = client();
+  if (!c) return showSignIn();
+  const { data } = await c.auth.getSession();
+  if (!data || !data.session) return showSignIn();
+  load();
+})();
+}
+</script>
+</body>
+</html>
